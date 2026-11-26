@@ -1,24 +1,51 @@
 'use client';
 
-import { Suspense } from 'react';
+import { Suspense, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { motion } from 'framer-motion';
 import { projects } from '../../data/projects';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { PageShell } from '../../components/SiteChrome';
 import FeaturedProjectCard from '../../components/FeaturedProjectCard';
+import YearBillboard from '../../components/YearBillboard';
+
+const OUTDATED_PROJECT_IDS = new Set([
+  'sydfund',
+  'madhatter',
+  'app-krudtraeven',
+  'maden.dk',
+  'wentzel-storage', // Pack Pal
+  'brandsalg',
+  'juvelen',
+  'retsag',
+]);
 
 const RECENT_PROJECT_ORDER: Record<string, number> = {
-  sydfund: 7,
-  'beauty-by-wentzel': 6,
-  'ab-fyrreparken': 5,
-  onezite: 4,
-  membar: 3,
-  'membar-app': 2,
-  'city-biler': 1,
+  'wentzel-io': 20,
+  'boardgame-stats': 19,
+  'smash-data-sheet': 16,
+  'vks-system-hardi': 15,
+  'compassroom-hardi': 14,
+  'gadefesten-app': 13,
+  livsro: 12,
+  'ecommerce-tennent': 11,
+  discgolf: 10,
+  'sonar-app': 9,
+  nightlife: 8,
+  cykelvaerket: 7,
+  'beauty-by-wentzel': 5,
+  'ab-fyrreparken': 4,
+  onezite: 3,
+  membar: 2,
+  'membar-app': 1,
 };
 
 function parseDate(dateStr: string): number {
   if (dateStr === 'Beta udgivet') return 0;
+  if (/opdateret i dag|updated today/i.test(dateStr)) {
+    const now = new Date();
+    return now.getFullYear() * 100 + (now.getMonth() + 1);
+  }
 
   const months: Record<string, number> = {
     Januar: 1,
@@ -64,36 +91,63 @@ function parseDate(dateStr: string): number {
   return 0;
 }
 
+function extractYear(dateValue: number): number {
+  return dateValue > 0 ? Math.floor(dateValue / 100) : 0;
+}
+
 function ProjectsContent() {
   const { t } = useLanguage();
   const searchParams = useSearchParams();
   const category = searchParams.get('category');
 
-  const filteredProjects = (projects || [])
-    .filter((project) => {
-      if (category === 'client') return project.type === 'client';
-      if (category === 'personal') return project.type === 'personal';
-      return true;
-    })
-    .sort((a, b) => {
-      if (!category) {
-        if (a.id === 'boardgame-stats') return 1;
-        if (b.id === 'boardgame-stats') return -1;
-      }
+  const byCategory = (project: (typeof projects)[number]) => {
+    if (category === 'client') return project.type === 'client';
+    if (category === 'personal') return project.type === 'personal';
+    return true;
+  };
 
-      if (category === 'personal') {
-        return parseDate(b.year) - parseDate(a.year);
-      }
+  const projectDateValue = (project: (typeof projects)[number]) => {
+    if (category === 'personal') return parseDate(project.year);
+    return parseDate(t(`${project.translationKey}.date`));
+  };
 
-      const dateCompare = parseDate(t(`${b.translationKey}.date`)) - parseDate(t(`${a.translationKey}.date`));
-      if (dateCompare !== 0) return dateCompare;
+  const sortProjects = (a: (typeof projects)[number], b: (typeof projects)[number]) => {
+    const dateCompare =
+      category === 'personal'
+        ? parseDate(b.year) - parseDate(a.year)
+        : projectDateValue(b) - projectDateValue(a);
+    if (dateCompare !== 0) return dateCompare;
 
-      const orderA = RECENT_PROJECT_ORDER[a.id] ?? 0;
-      const orderB = RECENT_PROJECT_ORDER[b.id] ?? 0;
-      if (orderA !== orderB) return orderB - orderA;
+    const orderA = RECENT_PROJECT_ORDER[a.id] ?? 0;
+    const orderB = RECENT_PROJECT_ORDER[b.id] ?? 0;
+    if (orderA !== orderB) return orderB - orderA;
 
-      return 0;
-    });
+    return 0;
+  };
+
+  const activeProjects = (projects || [])
+    .filter(byCategory)
+    .filter((project) => !OUTDATED_PROJECT_IDS.has(project.id))
+    .sort(sortProjects);
+
+  const outdatedProjects = (projects || [])
+    .filter(byCategory)
+    .filter((project) => OUTDATED_PROJECT_IDS.has(project.id))
+    .sort((a, b) => a.title.localeCompare(b.title));
+
+  const projectsByYear = useMemo(() => {
+    const groups = new Map<number, typeof activeProjects>();
+
+    for (const project of activeProjects) {
+      const year = extractYear(projectDateValue(project));
+      const key = year > 0 ? year : 0;
+      const list = groups.get(key) ?? [];
+      list.push(project);
+      groups.set(key, list);
+    }
+
+    return [...groups.entries()].sort((a, b) => b[0] - a[0]);
+  }, [activeProjects, category, t]);
 
   const getTitle = () => {
     if (category === 'client') return t('nav.clients');
@@ -109,17 +163,66 @@ function ProjectsContent() {
 
   return (
     <PageShell>
-      <div className="relative z-10 px-6 pb-24 pt-32 md:px-10 md:pt-40">
-        <div className="mx-auto max-w-6xl">
-          <h1 className="text-balance text-4xl font-semibold leading-[1.1] tracking-tight md:text-[56px]">{getTitle()}</h1>
+      <div className="relative z-10 pt-32 md:pt-40">
+        <div className="mx-auto max-w-6xl px-6 md:px-10">
+          <h1 className="text-balance text-4xl font-semibold leading-[1.1] tracking-tight md:text-[56px]">
+            {getTitle()}
+          </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-foreground/70">{getSubtitle()}</p>
         </div>
 
-        <div className="mx-auto mt-16 grid w-full max-w-[1800px] grid-cols-1 gap-4 md:mt-20 md:gap-5 lg:grid-cols-2">
-          {filteredProjects.map((project) => (
-            <FeaturedProjectCard key={project.id} project={project} />
-          ))}
+        <div className="mt-10 md:mt-14">
+          {projectsByYear.map(([year, yearProjects]) => {
+            const label = year > 0 ? String(year) : t('projects.year.unknown');
+            const caption = `${yearProjects.length} ${
+              yearProjects.length === 1 ? t('projects.year.count_one') : t('projects.year.count_many')
+            }`;
+
+            return (
+              <YearBillboard key={year || 'unknown'} year={label} caption={caption}>
+                <div className="mx-auto grid w-full max-w-[1800px] grid-cols-1 gap-4 md:gap-5 lg:grid-cols-2">
+                  {yearProjects.map((project, index) => (
+                    <motion.div
+                      key={project.id}
+                      initial={{ opacity: 0, y: 28 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, margin: '-8% 0px' }}
+                      transition={{
+                        duration: 0.5,
+                        ease: [0.22, 1, 0.36, 1],
+                        delay: Math.min(index * 0.06, 0.28),
+                      }}
+                    >
+                      <FeaturedProjectCard project={project} />
+                    </motion.div>
+                  ))}
+                </div>
+              </YearBillboard>
+            );
+          })}
         </div>
+
+        {outdatedProjects.length > 0 ? (
+          <section className="mx-auto w-full max-w-[1800px] px-6 pb-24 md:px-10 md:pb-28">
+            <div className="mb-8 max-w-6xl md:mb-10">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                {t('projects.outdated.badge')}
+              </p>
+              <h2 className="mt-2 text-2xl font-semibold tracking-tight text-foreground/70 md:text-3xl">
+                {t('projects.outdated.title')}
+              </h2>
+              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground md:text-base">
+                {t('projects.outdated.subtitle')}
+              </p>
+            </div>
+
+            <div className="grid w-full grid-cols-1 gap-4 md:gap-5 lg:grid-cols-2">
+              {outdatedProjects.map((project) => (
+                <FeaturedProjectCard key={project.id} project={project} outdated />
+              ))}
+            </div>
+          </section>
+        ) : null}
       </div>
     </PageShell>
   );

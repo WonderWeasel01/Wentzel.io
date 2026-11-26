@@ -3,12 +3,13 @@
 @tailwind utilities;
 
 :root {
-  --background: oklch(0.07 0.005 30);
-  --foreground: oklch(0.96 0 0);
-  --muted-foreground: oklch(0.55 0.01 30);
-  --border: oklch(0.2 0.01 30);
-  --pill: oklch(0.12 0.01 30);
-  --pill-foreground: oklch(0.96 0 0);
+  /* Hex/HSL only: html2canvas cannot parse oklch() */
+  --background: #121110;
+  --foreground: #f5f5f5;
+  --muted-foreground: #8c8782;
+  --border: #332f2d;
+  --pill: #1f1c1a;
+  --pill-foreground: #f5f5f5;
   --brand-blue: hsl(195, 100%, 46%);
   --brand-blue-light: hsl(196, 100%, 68%);
 }
@@ -42,14 +43,81 @@ body {
   .link-hover-blue {
     @apply transition-colors duration-300 ease-out hover:text-brand-blue;
   }
+
+  .flip-scene {
+    perspective: 1600px;
+  }
+
+  .flip-card {
+    position: relative;
+    height: 100%;
+    width: 100%;
+    transform-style: preserve-3d;
+    /* Snappy launch, long soft settle */
+    transition: transform 1.2s cubic-bezier(0.05, 0.8, 0.08, 1);
+    will-change: transform;
+  }
+
+  .flip-face {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .flip-face-front {
+    pointer-events: auto;
+  }
+
+  .flip-face-back {
+    transform: rotateY(180deg);
+    pointer-events: none;
+  }
+
+  .flip-card.is-flipped {
+    transform: rotateY(180deg);
+    transition-timing-function: cubic-bezier(0.05, 0.85, 0.05, 1);
+  }
+
+  .flip-card.is-flipped .flip-face-front {
+    pointer-events: none;
+  }
+
+  .flip-card.is-flipped .flip-face-back {
+    pointer-events: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flip-card {
+      transition: none;
+    }
+
+    .flip-card.is-flipped {
+      transform: none;
+    }
+
+    .flip-card.is-flipped .flip-face-front {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .flip-card.is-flipped .flip-face-back {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .flip-face-back {
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+  }
+
 }
 
 .wordmark {
   background: linear-gradient(
     to bottom,
-    oklch(0.28 0.02 30) 0%,
-    oklch(0.1 0.005 30) 60%,
-    oklch(0.07 0.005 30) 100%
+    #4a4542 0%,
+    #1a1817 60%,
+    #121110 100%
   );
   -webkit-background-clip: text;
   background-clip: text;
@@ -59,8 +127,8 @@ body {
 .footer-wordmark {
   background: linear-gradient(
     to bottom,
-    oklch(0.14 0.02 240) 0%,
-    oklch(0.2 0.05 235) 18%,
+    #1a2438 0%,
+    #243a5c 18%,
     hsl(195, 100%, 38%) 52%,
     hsl(196, 100%, 68%) 78%,
     hsl(193, 85%, 62%) 100%
@@ -69,6 +137,52 @@ body {
   background-clip: text;
   color: transparent;
   filter: drop-shadow(0 0 40px hsl(195 100% 50% / 0.15));
+}
+
+.year-wordmark {
+  background: linear-gradient(
+    to bottom,
+    #f0f4f8 0%,
+    #d5e0ea 48%,
+    hsl(198, 45%, 42%) 82%,
+    hsl(200, 35%, 32%) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 8px 20px hsl(0 0% 0% / 0.12));
+}
+
+.skills-lead {
+  background: linear-gradient(
+    105deg,
+    #f5f5f5 0%,
+    #f5f5f5 38%,
+    hsl(195, 100%, 62%) 58%,
+    hsl(196, 100%, 72%) 72%,
+    #f5f5f5 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: skills-lead-shift 8s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skills-lead {
+    animation: none;
+    background-position: 30% 50%;
+  }
+}
+
+@keyframes skills-lead-shift {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
 }
 
 details > summary::-webkit-details-marker {
@@ -83,8 +197,8 @@ details > summary::-webkit-details-marker {
 
 @media print {
   @page {
-    margin: 0;
-    size: auto;
+    size: A4;
+    margin: 12mm;
   }
   
   body {
@@ -92,9 +206,38 @@ details > summary::-webkit-details-marker {
     print-color-adjust: exact !important;
   }
 
+  /* Keep only the structured CV on the printed page */
+  body * {
+    visibility: hidden !important;
+  }
+
+  #structured-cv,
+  #structured-cv * {
+    visibility: visible !important;
+  }
+
+  #structured-cv {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    font-size: 10.5pt !important;
+    line-height: 1.35 !important;
+    color: #111827 !important;
+    background: #ffffff !important;
+  }
+
   #structured-cv a[href] {
-    color: #b45309 !important;
+    color: #0077a8 !important;
     text-decoration: underline !important;
     text-underline-offset: 2px;
   }
+}
+
+#structured-cv {
+  color-scheme: light;
 }

@@ -60,6 +60,7 @@ const NavbarContent = () => {
             url: 'https://www.linkedin.com/in/wentzel01',
           },
           { name: 'Github', url: 'https://github.com/WonderWeasel01' },
+          { name: 'X / Twitter', url: 'https://x.com/WonderWeasel01' },
         ];
       default:
         return [];

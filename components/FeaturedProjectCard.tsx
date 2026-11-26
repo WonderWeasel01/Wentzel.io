@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowUpRight, Calendar, ExternalLink, Layers, Package, User } from 'lucide-react';
+import { ArrowUpRight, ExternalLink } from 'lucide-react';
 import { Project } from '../data/projects';
 import ProjectImage from './ProjectImage';
 import PillButton from './PillButton';
@@ -9,104 +9,128 @@ import { useLanguage } from '../contexts/LanguageContext';
 
 interface FeaturedProjectCardProps {
   project: Project;
+  outdated?: boolean;
 }
 
-export default function FeaturedProjectCard({ project }: FeaturedProjectCardProps) {
+export default function FeaturedProjectCard({ project, outdated = false }: FeaturedProjectCardProps) {
   const { t } = useLanguage();
+  const href = `/projects/${project.id}`;
 
   return (
-    <article className="group relative min-h-[480px] overflow-hidden rounded-3xl border border-border bg-pill/40 lg:min-h-[560px]">
-      <div className="absolute inset-0">
+    <article
+      className={`group relative flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-pill/85 shadow-[0_18px_50px_rgba(0,0,0,0.28)] backdrop-blur-md transition-[border-color] duration-300 hover:border-foreground/20 ${
+        outdated ? 'opacity-55 grayscale' : ''
+      }`}
+    >
+      <Link
+        href={href}
+        className="absolute inset-0 z-10"
+        aria-label={`${t('project.read_more')}: ${project.title}`}
+      />
+
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0c0c0e]">
         <ProjectImage
           project={project}
           src={project.screenshot || project.image}
           alt={project.title}
           variant="card"
-          imageClassName="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+          imageClassName={`object-contain object-center p-2 transition-transform duration-700 md:p-3 ${
+            outdated ? '' : 'group-hover:scale-[1.02]'
+          }`}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/80 to-black/30" />
-        <div className="absolute inset-0 bg-black/10 transition-colors group-hover:bg-black/20" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+
+        <div className="pointer-events-none absolute left-4 top-4 z-20 flex flex-wrap gap-2 md:left-5 md:top-5">
+          {outdated ? (
+            <span className="rounded-full border border-white/20 bg-black/50 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-white/80 backdrop-blur-sm">
+              {t('projects.outdated.badge')}
+            </span>
+          ) : (
+            <>
+              <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-white backdrop-blur-sm">
+                {t(`${project.translationKey}.label`)}
+              </span>
+              <span className="rounded-full bg-black/35 px-3 py-1 text-xs font-medium text-white/90 backdrop-blur-sm">
+                {project.type === 'client' ? t('nav.clients') : t('nav.personal')}
+              </span>
+              {project.status === 'wip' ? (
+                <span className="rounded-full border border-brand-blue/40 bg-brand-blue/25 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-white backdrop-blur-sm">
+                  {t('projects.status.wip')}
+                </span>
+              ) : null}
+              {project.status === 'updated-today' ? (
+                <span className="rounded-full border border-emerald-400/35 bg-emerald-500/20 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-white backdrop-blur-sm">
+                  {t('projects.status.updated_today')}
+                </span>
+              ) : null}
+            </>
+          )}
+        </div>
+
+        {!outdated && project.website ? (
+          <a
+            href={project.website}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
+            className="absolute right-4 top-4 z-20 inline-flex size-10 items-center justify-center rounded-full border border-white/20 bg-black/35 text-white backdrop-blur-sm transition hover:bg-white/20 md:right-5 md:top-5"
+            aria-label={t('project.visit')}
+          >
+            <ExternalLink className="size-4" />
+          </a>
+        ) : null}
       </div>
 
-      <div className="relative z-10 flex h-full min-h-[480px] flex-col justify-between p-6 md:p-8 lg:min-h-[560px] lg:p-10">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex flex-wrap gap-2">
-            <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-white backdrop-blur-sm">
-              {t(`${project.translationKey}.label`)}
+      <div className="relative flex flex-1 flex-col gap-4 p-5 md:p-6">
+        <div>
+          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            {t(`${project.translationKey}.date`)}
+            <span className="mx-2 text-border">·</span>
+            {project.client}
+          </p>
+          <h3
+            className={`mt-2 text-balance text-2xl font-semibold tracking-tight md:text-[1.75rem] md:leading-tight ${
+              outdated ? 'text-foreground/70' : 'text-foreground'
+            }`}
+          >
+            {project.title}
+          </h3>
+          <p
+            className={`mt-2 line-clamp-2 text-sm leading-relaxed md:text-base ${
+              outdated ? 'text-foreground/50' : 'text-foreground/70'
+            }`}
+          >
+            {t(`${project.translationKey}.description`)}
+          </p>
+        </div>
+
+        <div className="mt-auto flex flex-wrap gap-2">
+          {project.technologies.slice(0, 4).map((tech) => (
+            <span
+              key={tech}
+              className="rounded-full border border-border bg-background/50 px-3 py-1 text-xs font-medium text-foreground/75"
+            >
+              {tech}
             </span>
-            <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white/90 backdrop-blur-sm">
-              {project.type === 'client' ? t('nav.clients') : t('nav.personal')}
-            </span>
-          </div>
-          {project.website ? (
+          ))}
+        </div>
+
+        <div className="relative z-20 flex flex-wrap items-center gap-4 pt-1">
+          <PillButton href={href}>
+            {t('project.read_more')}
+            <ArrowUpRight className="size-4" />
+          </PillButton>
+          {!outdated && project.website ? (
             <a
               href={project.website}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
-              className="inline-flex size-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-sm transition hover:bg-white/20"
-              aria-label={t('project.visit')}
+              className="link-hover-blue inline-flex items-center gap-2 text-sm font-medium text-foreground/70"
             >
-              <ExternalLink className="size-4" />
+              {t('project.visit')}
+              <ArrowUpRight className="size-4" />
             </a>
           ) : null}
-        </div>
-
-        <div>
-          <h3 className="text-balance text-3xl font-semibold tracking-tight text-white md:text-4xl lg:text-[2.75rem] lg:leading-[1.05]">
-            {project.title}
-          </h3>
-          <p className="mt-3 max-w-2xl text-base leading-relaxed text-white/80 md:text-lg">
-            {t(`${project.translationKey}.description`)}
-          </p>
-
-          <div className="mt-6 grid gap-3 sm:grid-cols-2">
-            <div className="flex items-center gap-2 text-sm text-white/75">
-              <Calendar className="size-4 shrink-0 text-white/50" />
-              <span>{t(`${project.translationKey}.date`)}</span>
-            </div>
-            <div className="flex items-center gap-2 text-sm text-white/75">
-              <User className="size-4 shrink-0 text-white/50" />
-              <span>{project.client}</span>
-            </div>
-            <div className="flex items-center gap-2 text-sm text-white/75">
-              <Layers className="size-4 shrink-0 text-white/50" />
-              <span>{project.platform}</span>
-            </div>
-            <div className="flex items-center gap-2 text-sm text-white/75">
-              <Package className="size-4 shrink-0 text-white/50" />
-              <span>{project.package}</span>
-            </div>
-          </div>
-
-          <div className="mt-5 flex flex-wrap gap-2">
-            {project.technologies.map((tech) => (
-              <span
-                key={tech}
-                className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-white/90 backdrop-blur-sm"
-              >
-                {tech}
-              </span>
-            ))}
-          </div>
-
-          <div className="mt-8 flex flex-wrap items-center gap-4">
-            <PillButton href={`/projects/${project.id}`}>
-              {t('project.read_more')}
-              <ArrowUpRight className="size-4" />
-            </PillButton>
-            {project.website ? (
-              <a
-                href={project.website}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="link-hover-blue inline-flex items-center gap-2 text-sm font-medium text-white/80"
-              >
-                {t('project.visit')}
-                <ArrowUpRight className="size-4" />
-              </a>
-            ) : null}
-          </div>
         </div>
       </div>
     </article>

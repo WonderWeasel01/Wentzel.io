@@ -1,7 +1,7 @@
 'use client';
 
-import { motion, useScroll, useTransform, useSpring, AnimatePresence } from 'framer-motion';
-import { useState, useEffect, useRef, Suspense } from 'react';
+import { motion, useScroll, useTransform, AnimatePresence, type MotionValue } from 'framer-motion';
+import { useState, useEffect, useLayoutEffect, useRef, Suspense, type RefObject } from 'react';
 import { useSearchParams } from 'next/navigation';
 import PillButton from '../../components/PillButton';
 import { PageShell } from '../../components/SiteChrome';
@@ -18,13 +18,13 @@ import {
   Code,
   Layout,
   PenTool,
-  ArrowUpRight,
   Download,
 } from 'lucide-react';
 import Image from 'next/image';
 import { useLanguage } from '../../contexts/LanguageContext';
 import Link from 'next/link';
 import ShurikenIcon from '../../components/ShurikenIcon';
+import { downloadStructuredCvPdf } from '../../lib/cv-pdf';
 
 interface TimelineItem {
   id: string;
@@ -37,23 +37,17 @@ interface TimelineItem {
 }
 
 function CVPageContent() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const searchParams = useSearchParams();
   const containerRef = useRef<HTMLDivElement>(null);
+  const autoDownloadRef = useRef(false);
   const { scrollYProgress } = useScroll({
     target: containerRef,
-    offset: ["start start", "end end"]
+    offset: ['start center', 'end center'],
   });
-
-  const scrollProgress = useSpring(scrollYProgress, {
-    stiffness: 100,
-    damping: 30,
-    restDelta: 0.001
-  });
-
-  const lineHeight = useTransform(scrollProgress, [0, 1], ["0%", "100%"]);
 
   const [showPreview, setShowPreview] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
   const [downloadRotation, setDownloadRotation] = useState(0);
   const [closeRotation, setCloseRotation] = useState(0);
   const spinDownload = () => setDownloadRotation((r) => r + 180);
@@ -61,19 +55,47 @@ function CVPageContent() {
 
   useEffect(() => {
     if (searchParams.get('download') === '1') {
+      autoDownloadRef.current = true;
       setShowPreview(true);
     }
   }, [searchParams]);
 
-  const handlePrint = () => {
-    window.print();
+  const handleDownloadCv = async () => {
+    const element = document.getElementById('structured-cv');
+    if (!element || isDownloading) return;
+
+    setIsDownloading(true);
+    try {
+      await downloadStructuredCvPdf({ element, language });
+    } finally {
+      setIsDownloading(false);
+    }
   };
 
-  const scrollToStructuredCV = () => {
-    document.getElementById('structured-cv')?.scrollIntoView({ behavior: 'smooth' });
-  };
+  useEffect(() => {
+    if (!showPreview || !autoDownloadRef.current) return;
+
+    const timer = window.setTimeout(() => {
+      autoDownloadRef.current = false;
+      void handleDownloadCv();
+    }, 400);
+
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once when preview opens via ?download=1
+  }, [showPreview]);
 
   const timelineData: TimelineItem[] = [
+    {
+      id: 'hardi',
+      role: t('cv.timeline.hardi.role'),
+      company: t('cv.timeline.hardi.company'),
+      period: `Oct 2026 - ${t('cv.present')}`,
+      description: [
+        t('cv.timeline.hardi.desc1'),
+        t('cv.timeline.hardi.desc2'),
+      ],
+      type: 'work',
+    },
     {
       id: 'membar-app',
       role: t('cv.timeline.membar_app.role'),
@@ -81,10 +103,9 @@ function CVPageContent() {
       period: `2025 - ${t('cv.present')}`,
       description: [
         t('cv.timeline.membar_app.desc1'),
-        t('cv.timeline.membar_app.desc2'),
-        t('cv.timeline.membar_app.desc3')
+        t('cv.timeline.membar_app.desc3'),
       ],
-      type: 'work'
+      type: 'work',
     },
     {
       id: 'onezite',
@@ -93,21 +114,31 @@ function CVPageContent() {
       period: 'Apr 2025 - Jan 2026',
       location: 'Næstved',
       description: [
-        t('cv.timeline.onezite.desc1'),
         t('cv.timeline.onezite.desc2'),
-        t('cv.timeline.onezite.desc3')
+        t('cv.timeline.onezite.desc3'),
       ],
-      type: 'work'
+      type: 'work',
     },
     {
       id: 'enterprise-pos',
       role: t('cv.timeline.enterprise_pos.role'),
-      company: 'Holy Smash ApS & Gadefesten',
+      company: t('cv.timeline.enterprise_pos.company'),
       period: '2025',
       description: [
-        t('cv.timeline.enterprise_pos.desc1'),
         t('cv.timeline.enterprise_pos.desc2'),
         t('cv.timeline.enterprise_pos.desc3'),
+      ],
+      type: 'work',
+    },
+    {
+      id: 'realtruck-dev',
+      role: t('cv.timeline.realtruck_dev.role'),
+      company: t('cv.timeline.realtruck_dev.company'),
+      period: '2021',
+      location: 'Frederikssund',
+      description: [
+        t('cv.timeline.realtruck_dev.desc1'),
+        t('cv.timeline.realtruck_dev.desc2'),
       ],
       type: 'work',
     },
@@ -115,9 +146,9 @@ function CVPageContent() {
       id: 'datamatiker',
       role: t('cv.timeline.datamatiker.role'),
       company: t('cv.timeline.datamatiker.company'),
-      period: 'Sep 2022 - Jan 2026',
+      period: 'Sep 2023 - Jan 2026',
+      location: 'Næstved',
       description: [
-        t('cv.timeline.datamatiker.desc1'),
         t('cv.timeline.datamatiker.desc2'),
       ],
       type: 'education',
@@ -129,8 +160,6 @@ function CVPageContent() {
     { name: t('cv.skill.typescript'), icon: Code },
     { name: t('cv.skill.frontend_arch'), icon: Layout },
     { name: t('cv.skill.realtime'), icon: Globe },
-    { name: t('cv.skill.scalable'), icon: Layout },
-    { name: t('cv.skill.ux'), icon: Layout },
     { name: t('cv.skill.api'), icon: Code },
     { name: t('cv.skill.databases'), icon: Globe },
     { name: t('cv.skill.payments'), icon: PenTool },
@@ -142,6 +171,9 @@ function CVPageContent() {
     { name: t('cv.language.english'), level: t('cv.language.level.fluent') },
     { name: t('cv.language.german'), level: t('cv.language.level.basic') },
   ];
+
+  const workTimeline = timelineData.filter((item) => item.type === 'work');
+  const educationTimeline = timelineData.filter((item) => item.type === 'education');
 
   return (
     <>
@@ -191,10 +223,51 @@ function CVPageContent() {
                 </div>
               </div>
 
-              <div className="mt-10">
-                <SectionHeader title={t('cv.skills')} />
-                <div className="rounded-3xl border border-border bg-pill/60 p-8">
-                  <ul className="grid gap-2 sm:grid-cols-2">
+            </motion.div>
+          </div>
+
+        {/* Timeline Section */}
+        <div className="relative w-full px-6 pb-24 md:px-10">
+          <div className="relative mx-auto max-w-4xl">
+            <SectionHeader title={t('cv.experience')} />
+
+            <div className="relative" ref={containerRef}>
+              <MountainPathLine progress={scrollYProgress} />
+
+              <div className="space-y-16">
+                {workTimeline.map((item, index) => (
+                  <TimelineItemCard
+                    key={item.id}
+                    item={item}
+                    index={index}
+                    containerRef={containerRef}
+                  />
+                ))}
+                {educationTimeline.map((item, index) => (
+                  <TimelineItemCard
+                    key={item.id}
+                    item={item}
+                    index={workTimeline.length + index}
+                    containerRef={containerRef}
+                  />
+                ))}
+                <div className="h-8" aria-hidden />
+              </div>
+            </div>
+
+            <div className="mt-20">
+              <SectionHeader title={t('cv.competencies_section.title')} />
+
+              <div className="grid gap-6 md:grid-cols-2">
+                <motion.div
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.45 }}
+                  className="rounded-3xl border border-border bg-pill/60 p-8"
+                >
+                  <h3 className="mb-6 text-xl font-semibold">{t('cv.skills')}</h3>
+                  <ul className="grid gap-2">
                     {skills.map((skill, index) => (
                       <li key={index} className="flex items-center gap-3 text-sm md:text-base">
                         <div className="size-2 shrink-0 rounded-full bg-white/60" />
@@ -202,95 +275,29 @@ function CVPageContent() {
                       </li>
                     ))}
                   </ul>
-                </div>
+                </motion.div>
+
+                <motion.div
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.45, delay: 0.05 }}
+                  className="rounded-3xl border border-border bg-pill/60 p-8"
+                >
+                  <h3 className="mb-6 flex items-center gap-2 text-xl font-semibold">
+                    <Globe className="text-foreground/70" />
+                    {t('cv.languages')}
+                  </h3>
+                  <ul className="space-y-3">
+                    {languages.map((lang, index) => (
+                      <li key={index} className="flex items-center justify-between">
+                        <span className="font-medium">{lang.name}</span>
+                        <span className="text-sm text-muted-foreground">{lang.level}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </motion.div>
               </div>
-
-              {/* Featured Apps */}
-              <div className="mt-10">
-                <SectionHeader title={t('cv.featured_apps.title')} />
-
-                <div className="grid gap-5">
-                  <FeaturedAppCard
-                    title={t('cv.featured_apps.membar.title')}
-                    role={t('cv.featured_apps.membar.role')}
-                    description={t('cv.featured_apps.membar.desc')}
-                    stat={t('cv.featured_apps.membar.stat')}
-                    image="/assets/membar-app-screenshot.webp"
-                    href="https://membar.dk"
-                    index={0}
-                  />
-                  <FeaturedAppCard
-                    title={t('cv.featured_apps.pos.title')}
-                    role={t('cv.featured_apps.pos.role')}
-                    description={t('cv.featured_apps.pos.desc')}
-                    stat={t('cv.featured_apps.pos.stat')}
-                    image="/assets/pos-screenshot.webp"
-                    href="https://holysmash.dk"
-                    index={1}
-                  />
-                </div>
-              </div>
-            </motion.div>
-
-            <SectionHeader title={t('cv.competencies_section.title')} />
-
-            {/* Languages */}
-            <div className="mb-16">
-              <motion.div
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.5, delay: 0.3 }}
-                className="rounded-3xl border border-border bg-pill/60 p-8"
-              >
-                <h3 className="mb-6 flex items-center gap-2 text-xl font-semibold">
-                  <Globe className="text-foreground/70" />
-                  {t('cv.languages')}
-                </h3>
-                <ul className="space-y-3">
-                  {languages.map((lang, index) => (
-                    <li key={index} className="flex items-center justify-between">
-                      <span className="font-medium">{lang.name}</span>
-                      <span className="text-sm text-muted-foreground">{lang.level}</span>
-                    </li>
-                  ))}
-                </ul>
-              </motion.div>
-            </div>
-          </div>
-
-        {/* Timeline Section */}
-        <div className="relative w-full px-6 pb-24 md:px-10" ref={containerRef}>
-          <div className="max-w-4xl mx-auto relative">
-            <SectionHeader title={t('cv.experience')} />
-
-            {/* Central Line */}
-              <div className="absolute left-[20px] top-0 -ml-3 bottom-0 w-6 overflow-hidden pointer-events-none md:left-1/2">
-              {/* Background gray wavy line */}
-              <div 
-                className="w-full h-full bg-repeat-y opacity-30" 
-                style={{ 
-                  backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'24\' height=\'128\' viewBox=\'0 0 24 128\' fill=\'none\' stroke=\'%234a4a4a\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Cpath d=\'M12 0 C 4 10 4 20 12 30 C 20 40 20 60 12 70 C 4 75 4 85 12 90 C 18 100 18 118 12 128\' /%3E%3C/svg%3E")' 
-                }}
-              />
-              
-              {/* Foreground amber wavy line with height animation */}
-              <motion.div 
-                className="absolute top-0 left-0 w-full overflow-hidden"
-                style={{ height: lineHeight }}
-              >
-                <div 
-                  className="w-full h-full bg-repeat-y" 
-                  style={{ 
-                    backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'24\' height=\'128\' viewBox=\'0 0 24 128\' fill=\'none\' stroke=\'%23ffffff\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Cpath d=\'M12 0 C 4 10 4 20 12 30 C 20 40 20 60 12 70 C 4 75 4 85 12 90 C 18 100 18 118 12 128\' /%3E%3C/svg%3E")' 
-                  }}
-                />
-              </motion.div>
-            </div>
-
-            <div className="space-y-16">
-              {(timelineData || []).map((item, index) => (
-                <TimelineItemCard key={item.id} item={item} index={index} />
-              ))}
             </div>
           </div>
         </div>
@@ -324,13 +331,15 @@ function CVPageContent() {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 16 }}
+          type="button"
+          disabled={isDownloading}
           onClick={(e) => {
             e.stopPropagation();
-            handlePrint();
+            void handleDownloadCv();
           }}
           onMouseEnter={spinDownload}
           onMouseLeave={spinDownload}
-          className="group fixed bottom-6 right-6 z-[80] flex items-center gap-2 rounded-full bg-brand-blue px-5 py-3 text-sm font-medium text-white shadow-2xl ring-1 ring-white/10 transition-colors duration-300 hover:bg-brand-blue/90 print:hidden md:bottom-8 md:right-8"
+          className="group fixed bottom-6 right-6 z-[80] flex items-center gap-2 rounded-full bg-brand-blue px-5 py-3 text-sm font-medium text-white shadow-2xl ring-1 ring-white/10 transition-colors duration-300 hover:bg-brand-blue/90 disabled:cursor-wait disabled:opacity-80 print:hidden md:bottom-8 md:right-8"
         >
           <span
             className="relative inline-flex will-change-transform transition-transform duration-500 ease-in-out"
@@ -339,7 +348,7 @@ function CVPageContent() {
             <Download size={18} />
           </span>
           <span className="relative inline-block">
-            {t('cv.download.button')}
+            {isDownloading ? t('cv.download.loading') : t('cv.download.button')}
           </span>
         </motion.button>
 
@@ -410,12 +419,14 @@ function CvDocumentLink({
   return (
     <a
       href={href}
-      className={`text-amber-700 underline decoration-amber-700/40 underline-offset-2 hover:text-amber-800 ${className}`}
+      className={`text-[#0077a8] underline decoration-[#0077a8]/40 underline-offset-2 hover:text-brand-blue ${className}`}
     >
       {children}
     </a>
   );
 }
+
+const STRUCTURED_CV_WORK_IDS = ['hardi', 'membar-app', 'onezite', 'enterprise-pos', 'realtruck-dev'] as const;
 
 function StructuredCvDocument({
   t,
@@ -428,13 +439,18 @@ function StructuredCvDocument({
   skills: { name: string; icon: typeof Code }[];
   languages: { name: string; level: string }[];
 }) {
-  const workItems = timelineData.filter((item) => item.type === 'work');
+  const workItems = STRUCTURED_CV_WORK_IDS
+    .map((id) => timelineData.find((item) => item.id === id))
+    .filter((item): item is TimelineItem => Boolean(item));
   const educationItems = timelineData.filter((item) => item.type === 'education');
 
   return (
-    <div id="structured-cv" className="mx-auto max-w-[210mm] bg-white p-10 font-sans text-black print:p-8">
-      <header className="mb-8 flex items-center gap-6 border-b-2 border-stone-800 pb-5">
-        <div className="relative size-24 shrink-0 overflow-hidden rounded-full border border-stone-200">
+    <div
+      id="structured-cv"
+      className="mx-auto max-w-[210mm] bg-white p-10 font-sans text-[#111827] print:p-8"
+    >
+      <header className="mb-8 flex items-center gap-6 border-b-2 border-[#111827] pb-5">
+        <div className="relative size-24 shrink-0 overflow-hidden rounded-full border border-[#e5e7eb]">
           <Image
             src="/images/alex.jpeg"
             alt="Alexander Wentzel"
@@ -444,9 +460,9 @@ function StructuredCvDocument({
           />
         </div>
         <div className="min-w-0">
-          <h1 className="text-3xl font-bold tracking-tight text-stone-900">Alexander Wentzel</h1>
-          <p className="mt-1 text-lg font-medium text-stone-700">{t('cv.role.title')}</p>
-          <p className="mt-3 text-sm leading-relaxed text-stone-600">
+          <h1 className="text-3xl font-bold tracking-tight text-[#111827]">Alexander Wentzel</h1>
+          <p className="mt-1 text-lg font-medium text-[#374151]">{t('cv.role.title')}</p>
+          <p className="mt-3 text-sm leading-relaxed text-[#4b5563]">
             <CvDocumentLink href={`mailto:${CV_CONTACT.email}`}>{CV_CONTACT.email}</CvDocumentLink>
             {' · '}
             <CvDocumentLink href={`tel:${CV_CONTACT.phone}`}>{CV_CONTACT.phoneDisplay}</CvDocumentLink>
@@ -462,35 +478,35 @@ function StructuredCvDocument({
         </div>
       </header>
 
-      <div className="space-y-7 text-sm leading-relaxed text-stone-800">
+      <div className="space-y-7 text-sm leading-relaxed text-[#1f2937]">
         <section>
-          <h2 className="mb-2 border-b border-stone-300 pb-1 text-base font-bold uppercase tracking-wide text-stone-900">
+          <h2 className="mb-2 border-b border-[#d1d5db] pb-1 text-base font-bold uppercase tracking-wide text-[#111827]">
             {t('cv.profile')}
           </h2>
-          <p>{t('cv.bio')}</p>
+          <p className="text-[#1f2937]">{t('cv.bio.short')}</p>
         </section>
 
         <section>
-          <h2 className="mb-2 border-b border-stone-300 pb-1 text-base font-bold uppercase tracking-wide text-stone-900">
+          <h2 className="mb-2 border-b border-[#d1d5db] pb-1 text-base font-bold uppercase tracking-wide text-[#111827]">
             {t('cv.skills')}
           </h2>
-          <p>{skills.map((skill) => skill.name).join(' · ')}</p>
+          <p className="text-[#1f2937]">{skills.map((skill) => skill.name).join(' · ')}</p>
         </section>
 
         <section>
-          <h2 className="mb-3 border-b border-stone-300 pb-1 text-base font-bold uppercase tracking-wide text-stone-900">
+          <h2 className="mb-3 border-b border-[#d1d5db] pb-1 text-base font-bold uppercase tracking-wide text-[#111827]">
             {t('cv.experience')}
           </h2>
           <div className="space-y-5">
             {workItems.map((item) => (
               <div key={item.id}>
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                  <h3 className="font-bold text-stone-900">{item.role}</h3>
-                  <span className="text-xs font-medium text-stone-500">{item.period}</span>
+                  <h3 className="font-bold text-[#111827]">{item.role}</h3>
+                  <span className="text-xs font-medium text-[#6b7280]">{item.period}</span>
                 </div>
-                <p className="text-sm font-medium text-stone-700">{item.company}</p>
+                <p className="text-sm font-medium text-[#374151]">{item.company}</p>
                 {item.description.length > 0 && (
-                  <ul className="mt-2 list-disc space-y-1 pl-5 text-stone-700">
+                  <ul className="mt-2 list-disc space-y-1 pl-5 text-[#374151]">
                     {item.description.map((desc, i) => (
                       <li key={i}>{desc}</li>
                     ))}
@@ -502,38 +518,19 @@ function StructuredCvDocument({
         </section>
 
         <section>
-          <h2 className="mb-3 border-b border-stone-300 pb-1 text-base font-bold uppercase tracking-wide text-stone-900">
-            {t('cv.projects')}
-          </h2>
-          <div className="space-y-4">
-            <div>
-              <h3 className="font-bold text-stone-900">
-                {t('cv.highlight.membar.title')} —{' '}
-                <CvDocumentLink href="https://membar.dk">membar.dk</CvDocumentLink>
-              </h3>
-              <p className="mt-1 text-stone-700">{t('cv.highlight.membar.desc')}</p>
-            </div>
-            <div>
-              <h3 className="font-bold text-stone-900">{t('cv.highlight.pos.title')}</h3>
-              <p className="mt-1 text-stone-700">{t('cv.highlight.pos.desc')}</p>
-            </div>
-          </div>
-        </section>
-
-        <section>
-          <h2 className="mb-3 border-b border-stone-300 pb-1 text-base font-bold uppercase tracking-wide text-stone-900">
+          <h2 className="mb-3 border-b border-[#d1d5db] pb-1 text-base font-bold uppercase tracking-wide text-[#111827]">
             {t('cv.education')}
           </h2>
           <div className="space-y-4">
             {educationItems.map((item) => (
               <div key={item.id}>
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                  <h3 className="font-bold text-stone-900">{item.company}</h3>
-                  <span className="text-xs font-medium text-stone-500">{item.period}</span>
+                  <h3 className="font-bold text-[#111827]">{item.company}</h3>
+                  <span className="text-xs font-medium text-[#6b7280]">{item.period}</span>
                 </div>
-                <p className="text-sm text-stone-700">{item.role}</p>
+                <p className="text-sm text-[#374151]">{item.role}</p>
                 {item.description.length > 0 && (
-                  <ul className="mt-2 list-disc space-y-1 pl-5 text-stone-700">
+                  <ul className="mt-2 list-disc space-y-1 pl-5 text-[#374151]">
                     {item.description.map((desc, i) => (
                       <li key={i}>{desc}</li>
                     ))}
@@ -545,10 +542,10 @@ function StructuredCvDocument({
         </section>
 
         <section>
-          <h2 className="mb-2 border-b border-stone-300 pb-1 text-base font-bold uppercase tracking-wide text-stone-900">
+          <h2 className="mb-2 border-b border-[#d1d5db] pb-1 text-base font-bold uppercase tracking-wide text-[#111827]">
             {t('cv.languages')}
           </h2>
-          <p>
+          <p className="text-[#1f2937]">
             {languages.map((lang) => `${lang.name} (${lang.level})`).join(' · ')}
           </p>
         </section>
@@ -567,76 +564,232 @@ function SectionHeader({ title }: { title: string }) {
   );
 }
 
-function FeaturedAppCard({
-  title,
-  role,
-  description,
-  stat,
-  image,
-  href,
-  index,
-}: {
-  title: string;
-  role: string;
-  description: string;
-  stat: string;
-  image: string;
-  href: string;
-  index: number;
-}) {
+const WAVE_TURNS = 2.6;
+const WAVE_AMP = 16;
+const PATH_VIEW_W = 64;
+const PATH_VIEW_H = 1000;
+const PATH_CENTER = PATH_VIEW_W / 2;
+
+function spineOffsetX(t: number) {
+  const clamped = Math.min(1, Math.max(0, t));
+  return Math.sin(clamped * Math.PI * 2 * WAVE_TURNS) * WAVE_AMP;
+}
+
+function buildMountainPath() {
+  const steps = 64;
+  let d = '';
+  for (let i = 0; i <= steps; i += 1) {
+    const t = i / steps;
+    const x = PATH_CENTER + spineOffsetX(t);
+    const y = t * PATH_VIEW_H;
+    d += i === 0 ? `M ${x} ${y}` : ` L ${x} ${y}`;
+  }
+  return d;
+}
+
+const MOUNTAIN_PATH = buildMountainPath();
+const TIMELINE_SPINE_X = 'left-[20px] md:left-1/2';
+
+function useSpineOffset(containerRef: RefObject<HTMLDivElement | null>) {
+  const pointRef = useRef<HTMLDivElement>(null);
+  const [offsetX, setOffsetX] = useState(0);
+
+  useLayoutEffect(() => {
+    const update = () => {
+      const container = containerRef.current;
+      const el = pointRef.current;
+      if (!container || !el) return;
+      const cRect = container.getBoundingClientRect();
+      const pRect = el.getBoundingClientRect();
+      if (cRect.height <= 0) return;
+      const t = (pRect.top + pRect.height / 2 - cRect.top) / cRect.height;
+      setOffsetX(spineOffsetX(t));
+    };
+
+    update();
+    const ro = new ResizeObserver(update);
+    if (containerRef.current) ro.observe(containerRef.current);
+    window.addEventListener('resize', update);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', update);
+    };
+  }, [containerRef]);
+
+  return { pointRef, offsetX };
+}
+
+function MountainPathSvg({ stroke, className = '' }: { stroke: string; className?: string }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: 0.15 + index * 0.1 }}
-      className="group relative overflow-hidden rounded-3xl border border-border bg-pill/60 text-white"
+    <svg
+      className={`h-full w-full ${className}`}
+      viewBox={`0 0 ${PATH_VIEW_W} ${PATH_VIEW_H}`}
+      preserveAspectRatio="none"
+      fill="none"
+      aria-hidden
     >
-      <div className="absolute inset-0 opacity-20">
-        <Image src={image} alt={title} fill className="object-cover" unoptimized />
-      </div>
-      <div className="absolute inset-0 bg-gradient-to-r from-black via-black/90 to-black/60" />
-
-      <div className="relative z-10 flex flex-col md:flex-row md:items-stretch">
-        <div className="md:w-44 lg:w-52 shrink-0 p-4 md:p-5">
-          <div className="relative aspect-[9/16] w-full max-w-[140px] mx-auto md:max-w-none rounded-xl overflow-hidden border border-white/10 shadow-2xl">
-            <Image src={image} alt={title} fill className="object-cover object-top" unoptimized />
-          </div>
-        </div>
-
-        <div className="flex flex-1 flex-col justify-between p-6 md:py-7 md:pr-7 md:pl-0">
-          <div>
-            <div className="flex flex-wrap items-center gap-2 mb-3">
-              {role ? (
-                <span className="rounded-full bg-white px-3 py-1 text-xs font-bold uppercase tracking-wide text-black">
-                  {role}
-                </span>
-              ) : null}
-              <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-white/80">
-                {stat}
-              </span>
-            </div>
-            <h3 className="mb-3 text-2xl font-semibold">{title}</h3>
-            <p className="max-w-2xl text-sm leading-relaxed text-white/75 md:text-base">
-              {description}
-            </p>
-          </div>
-
-          <Link
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="link-hover-blue mt-5 inline-flex items-center gap-2 self-start text-sm font-medium text-white/80"
-          >
-            {href.replace('https://', '')}
-            <ArrowUpRight size={16} />
-          </Link>
-        </div>
-      </div>
-    </motion.div>
+      <path
+        d={MOUNTAIN_PATH}
+        stroke={stroke}
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
   );
 }
 
-function TimelineItemCard({ item, index }: { item: TimelineItem; index: number }) {
+function MountainPathLine({ progress }: { progress: MotionValue<number> }) {
+  const clipPath = useTransform(
+    progress,
+    [0, 1],
+    ['inset(0px 0px 100% 0px)', 'inset(0px 0px 0% 0px)']
+  );
+  const endX = PATH_CENTER + spineOffsetX(1);
+  const endLeft = `${(endX / PATH_VIEW_W) * 100}%`;
+
+  return (
+    <div
+      className={`pointer-events-none absolute top-0 h-full w-16 -translate-x-1/2 ${TIMELINE_SPINE_X}`}
+    >
+      <MountainPathSvg stroke="#9ca3af" className="opacity-30" />
+      <motion.div className="absolute inset-0" style={{ clipPath }}>
+        <MountainPathSvg stroke="#ffffff" />
+      </motion.div>
+
+      {/* Anchored to the SVG path endpoint so it cannot drift off the line */}
+      <motion.div
+        className="absolute z-10 -translate-x-1/2 -translate-y-1/2"
+        style={{ left: endLeft, top: '100%' }}
+        initial="idle"
+        whileInView="hit"
+        viewport={{ once: true, amount: 0, margin: '0px 0px -50% 0px' }}
+      >
+        <motion.span
+          className="absolute left-1/2 top-1/2 size-6 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/45"
+          variants={{
+            idle: { scale: 1, opacity: 0 },
+            hit: {
+              scale: [1, 5.5],
+              opacity: [0.65, 0],
+              transition: { duration: 1.05, ease: 'easeOut' },
+            },
+          }}
+        />
+        <motion.span
+          className="absolute left-1/2 top-1/2 size-6 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/30"
+          variants={{
+            idle: { scale: 1, opacity: 0 },
+            hit: {
+              scale: [1, 3.8],
+              opacity: [0.5, 0],
+              transition: { duration: 0.85, ease: 'easeOut', delay: 0.08 },
+            },
+          }}
+        />
+        <motion.div
+          className="relative size-5 rounded-full border-4 border-background bg-white"
+          variants={{
+            idle: { scale: 0.7, opacity: 0.4, boxShadow: '0 0 0 0 rgba(255,255,255,0)' },
+            hit: {
+              scale: [0.7, 1.9, 1.2],
+              opacity: 1,
+              boxShadow: [
+                '0 0 0 0 rgba(255,255,255,0)',
+                '0 0 32px 12px rgba(255,255,255,0.55)',
+                '0 0 18px 6px rgba(255,255,255,0.3)',
+              ],
+              transition: { duration: 0.7, ease: [0.16, 1, 0.3, 1] },
+            },
+          }}
+        />
+      </motion.div>
+    </div>
+  );
+}
+
+function TimelinePoint({
+  containerRef,
+}: {
+  containerRef: RefObject<HTMLDivElement | null>;
+}) {
+  const { pointRef, offsetX } = useSpineOffset(containerRef);
+
+  return (
+    <div
+      ref={pointRef}
+      className={`absolute top-6 z-10 -translate-x-1/2 ${TIMELINE_SPINE_X}`}
+      style={{ marginLeft: offsetX }}
+    >
+      <motion.div
+        initial="idle"
+        whileInView="hit"
+        viewport={{ once: true, amount: 0, margin: '0px 0px -50% 0px' }}
+      >
+        <motion.span
+          className="absolute left-1/2 top-1/2 size-5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/45"
+          variants={{
+            idle: { scale: 1, opacity: 0 },
+            hit: {
+              scale: [1, 5.5],
+              opacity: [0.65, 0],
+              transition: { duration: 1, ease: 'easeOut' },
+            },
+          }}
+        />
+        <motion.span
+          className="absolute left-1/2 top-1/2 size-5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/35"
+          variants={{
+            idle: { scale: 1, opacity: 0 },
+            hit: {
+              scale: [1, 4],
+              opacity: [0.55, 0],
+              transition: { duration: 0.85, ease: 'easeOut', delay: 0.06 },
+            },
+          }}
+        />
+        <motion.span
+          className="absolute left-1/2 top-1/2 size-5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/25"
+          variants={{
+            idle: { scale: 1, opacity: 0 },
+            hit: {
+              scale: [1, 2.8],
+              opacity: [0.45, 0],
+              transition: { duration: 0.65, ease: 'easeOut', delay: 0.12 },
+            },
+          }}
+        />
+        <motion.div
+          className="relative size-4 rounded-full border-4 border-background bg-white shadow-[0_0_0_0_rgba(255,255,255,0.45)]"
+          variants={{
+            idle: { scale: 0.7, opacity: 0.4, boxShadow: '0 0 0 0 rgba(255,255,255,0)' },
+            hit: {
+              scale: [0.7, 1.85, 1.15],
+              opacity: 1,
+              boxShadow: [
+                '0 0 0 0 rgba(255,255,255,0)',
+                '0 0 28px 10px rgba(255,255,255,0.55)',
+                '0 0 14px 4px rgba(255,255,255,0.25)',
+              ],
+              transition: { duration: 0.65, ease: [0.16, 1, 0.3, 1] },
+            },
+          }}
+        />
+      </motion.div>
+    </div>
+  );
+}
+
+function TimelineItemCard({
+  item,
+  index,
+  containerRef,
+}: {
+  item: TimelineItem;
+  index: number;
+  containerRef: RefObject<HTMLDivElement | null>;
+}) {
   const isEven = index % 2 === 0;
   
   return (
@@ -649,8 +802,7 @@ function TimelineItemCard({ item, index }: { item: TimelineItem; index: number }
         isEven ? 'md:flex-row-reverse' : ''
       }`}
     >
-      {/* Date Marker (Mobile: Top, Desktop: Center) */}
-      <div className="absolute left-[20px] z-10 mt-6 size-4 -translate-x-1/2 rounded-full border-4 border-background bg-white md:left-1/2" />
+      <TimelinePoint containerRef={containerRef} />
 
       {/* Content Side */}
       <div className={`flex-1 pl-12 md:pl-0 ${isEven ? 'md:pr-12 md:text-right' : 'md:pl-12'}`}>
@@ -706,3 +858,4 @@ function TimelineItemCard({ item, index }: { item: TimelineItem; index: number }
     </motion.div>
   );
 }
+

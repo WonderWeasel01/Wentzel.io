@@ -1,6 +1,6 @@
 'use client';
 
-import { Github, Linkedin, Mail, Phone } from 'lucide-react';
+import { Github, Linkedin, Mail, Phone, Twitter } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 
 export default function Footer() {
@@ -55,13 +55,21 @@ export default function Footer() {
               >
                 <Linkedin size={20} />
               </a>
+              <a
+                href="https://x.com/WonderWeasel01"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-2 bg-stone-200 rounded-full hover:bg-amber-500 hover:text-white transition-all"
+                aria-label="X / Twitter"
+              >
+                <Twitter size={20} />
+              </a>
             </div>
           </div>
         </div>
 
-        <div className="pt-8 border-t border-stone-200 flex flex-col md:flex-row justify-between items-center gap-4 text-xs">
+        <div className="pt-8 border-t border-stone-200 text-xs">
           <p>&copy; {currentYear} Alexander Wentzel. {t('footer.rights')}</p>
-          <p className="opacity-75">{t('footer.built_with')}</p>
         </div>
       </div>
     </footer>

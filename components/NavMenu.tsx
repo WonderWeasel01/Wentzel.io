@@ -44,7 +44,7 @@ const navItems = [
 const socials = [
   { label: 'GitHub', href: 'https://github.com/WonderWeasel01' },
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/wentzel01' },
-  { label: 'X / Twitter', href: 'https://x.com/alexwentzel' },
+  { label: 'X / Twitter', href: 'https://x.com/WonderWeasel01' },
 ];
 
 function JobStatusPulse() {
@@ -71,7 +71,7 @@ function PreviewThumb({
 
   if (image && !failed) {
     return (
-      <div className={`relative shrink-0 overflow-hidden rounded-xl border border-white/10 transition-all duration-200 ${className}`}>
+      <div className={`relative shrink-0 overflow-hidden rounded-xl border border-white/10 ${className}`}>
         <Image src={image} alt={alt} fill className="object-cover" onError={() => setFailed(true)} />
       </div>
     );
@@ -79,7 +79,7 @@ function PreviewThumb({
 
   return (
     <div
-      className={`shrink-0 rounded-xl border border-white/10 transition-all duration-200 ${className}`}
+      className={`shrink-0 rounded-xl border border-white/10 ${className}`}
       style={{ background: gradient }}
     />
   );
@@ -139,16 +139,16 @@ function MenuPanelContent({
             key={item.key}
             href={item.href}
             onClick={onNavigate}
-            className="group/item flex items-center justify-between gap-4 rounded-xl px-4 py-4 text-left transition-all duration-200 hover:bg-[oklch(0.16_0.01_30)]"
+            className="group/item flex items-center justify-between gap-4 rounded-xl px-4 py-4 text-left transition-colors duration-200 hover:bg-[oklch(0.16_0.01_30)]"
           >
-            <span className="text-2xl font-medium tracking-tight text-foreground transition-colors duration-300 group-hover/item:text-brand-blue group-hover/item:text-xl">
+            <span className="text-2xl font-medium tracking-tight text-foreground transition-colors duration-200 group-hover/item:text-brand-blue">
               {isDa ? item.labelDa : item.labelEn}
             </span>
             <PreviewThumb
               gradient={item.preview}
               image={item.image}
               alt={isDa ? item.labelDa : item.labelEn}
-              className="size-16 group-hover/item:size-11"
+              className="size-16 origin-center transition-transform duration-200 ease-out group-hover/item:scale-75"
             />
           </Link>
         ))}

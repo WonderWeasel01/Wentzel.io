@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { LanguageProvider } from '../contexts/LanguageContext';
-import Footer from '../components/Footer';
 import GlobalLanguageManager from '../components/GlobalLanguageManager';
 import ChunkLoadRecovery from '../components/ChunkLoadRecovery';
 
@@ -41,7 +40,7 @@ export const metadata: Metadata = {
     title: 'Alex Wentzel - Portfolio',
     description: 'Portfolio website for Alex Wentzel. Software developer specializing in React, Next.js, and creative web solutions.',
     images: ['/metabanner.png'],
-    creator: '@alexwentzel',
+    creator: '@WonderWeasel01',
   },
   robots: {
     index: true,
@@ -62,8 +61,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body>
+    <html lang="en" suppressHydrationWarning>
+      <body suppressHydrationWarning>
         <LanguageProvider>
           <ChunkLoadRecovery />
           <GlobalLanguageManager />

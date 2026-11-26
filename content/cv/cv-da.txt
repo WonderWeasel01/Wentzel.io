@@ -1,0 +1,52 @@
+Alexander Wentzel
+Full Stack Udvikler
+alex@wentzel.io · +45 52 39 12 48 · Næstved, Danmark · linkedin.com/in/wentzel01 ·
+github.com/WonderWeasel01 · wentzel.io
+
+PROFESSIONELT RESUMÉ
+Full Stack Udvikler på 25 år. Deltid i IT hos HARDI International (okt. 2026-) og søger fuldtid.
+React, Next.js og React Native; realtid, enterprise POS og 20+ kundeløsninger via Onezite ApS.
+
+KOMPETENCER
+React, React Native & Next.js · TypeScript, Java & Rust · Frontend Architecture · Real-time Systems ·
+API Design & Systemarkitektur · PostgreSQL & MySQL · Betalinger (Viva, Stripe) · Full Stack Udvikling
+
+ERHVERVSERFARING
+Full Stack Udvikler (deltid)                                                                  Okt 2026 - Nuværende
+HARDI International
+  Deltidsansat inden for IT som full stack-udvikler hos HARDI International siden 1. oktober 2026.
+  Udvikler og forbedrer digitale løsninger på tværs af frontend og backend i en produktionsnær IT-hverdag.
+
+Frontend-udvikler                                                                               2025 - Nuværende
+Membar
+  Frontend-fokuseret udvikling af Membar App (React Native / RN): UI, komponentarkitektur og brugerflows.
+  Beta-lancering med 300+ tilmeldte brugere; forbereder skalering til offentlig udrulning med realtids check-in
+  og belønningssystem.
+
+Full Stack Udvikler & Grundlægger                                                              Apr 2025 - Jan 2026
+Onezite ApS
+  Byggede skræddersyede webløsninger og skalerbare applikationer i React, Next.js og TypeScript: 20+
+  digitale løsninger leveret.
+  Ansvar for hele forløbet fra kravspecifikation og kundekontakt til lancering; reducerede gennemsnitlig load
+  time med 40-60% på udvalgte kundesider.
+
+Freelance leadudvikler, Enterprise POS                                                                      2025
+Holy Smash ApS & Gadefesten (freelance)
+  Holy Smash ApS: daglig produktion med 1 mio.+ kr. årlig omsætning; optimeret checkout reducerede
+  gennemsnitlig ordretid med ca. 35% under rush.
+  Gadefesten: 7.800 ordrer og 1,2 mio. kr. på ét live event; platformen håndterede peak-trafik på tværs af flere
+  salgssteder uden nedetid.
+
+Grafisk Design                                                                                              2021
+RealTruck EMEA, Frederikssund
+  Del af det grafiske designteam: Photoshop og InDesign, herunder oprettelse og redigering af tælleplader.
+  Byggede desuden et enterprise-system til sortering og styring af ca. 13.000 varenumre og tids-/montagesporing
+  for ca. 500 medarbejdere.
+
+UDDANNELSE
+Zealand, Sjællands Erhvervsakademi, Næstved                                                   Sep 2023 - Jan 2026
+Datamatiker
+  Valgfag: React/Angular, Rust og IT-sikkerhed. Praktik: karakter 12 (A). Afsluttende projekt: karakter 12 (A).
+
+SPROG
+Dansk (Flydende) · Engelsk (Flydende) · Tysk (Grundlæggende)

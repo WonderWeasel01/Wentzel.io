@@ -1,0 +1,53 @@
+Alexander Wentzel
+Full Stack Developer
+alex@wentzel.io · +45 52 39 12 48 · Næstved, Denmark · linkedin.com/in/wentzel01 ·
+github.com/WonderWeasel01 · wentzel.io
+
+PROFESSIONAL SUMMARY
+Full Stack Developer, age 25. Part-time in IT at HARDI International (Oct 2026-) and seeking full-time.
+React, Next.js, and React Native; real-time, enterprise POS, and 20+ client solutions via Onezite ApS.
+
+SKILLS
+React, React Native & Next.js · TypeScript, Java & Rust · Frontend Architecture · Real-time Systems ·
+API Design & System Architecture · PostgreSQL & MySQL · Payments (Viva, Stripe) · Full Stack Development
+
+WORK EXPERIENCE
+Full Stack Developer (part-time)                                                                  Oct 2026 - Present
+HARDI International
+  Part-time full stack developer in IT at HARDI International since 1 October 2026.
+  Build and improve digital solutions across frontend and backend in a production IT environment.
+
+Frontend Developer                                                                                  2025 - Present
+Membar
+  Frontend-focused development of Membar App (React Native / RN): UI, component architecture, and user
+  flows.
+  Beta launch with 300+ signed-up users; preparing scaling for public rollout with real-time check-in and
+  rewards.
+
+Full Stack Developer & Founder                                                                 Apr 2025 - Jan 2026
+Onezite ApS
+  Built custom web solutions and scalable applications in React, Next.js, and TypeScript: 20+ digital solutions
+  delivered.
+  Owned the full process from requirements and client contact through launch; reduced average load time by
+  40-60% on selected client sites.
+
+Freelance Lead Developer, Enterprise POS                                                                   2025
+Holy Smash ApS & Gadefesten (freelance)
+  Holy Smash ApS: daily production with 1M+ DKK annual revenue; optimized checkout reduced average order
+  time by ~35% during rush.
+  Gadefesten: 7,800 orders and 1.2M DKK at a single live event; platform handled peak traffic across multiple
+  sales points with zero downtime.
+
+Graphic Design                                                                                            2021
+RealTruck EMEA, Frederikssund
+  Part of the graphic design team: Photoshop and InDesign, including creating and editing count plates.
+  Also built an enterprise system for sorting and managing about 13,000 item numbers and assembly-time
+  tracking for about 500 workers.
+
+EDUCATION
+Zealand, Academy of Technologies and Business, Næstved                                    Sep 2023 - Jan 2026
+Computer Science Student (Datamatiker)
+  Electives: React/Angular, Rust, and IT Security. Internship: grade 12 (A). Final project: grade 12 (A).
+
+LANGUAGES
+Danish (Fluent) · English (Fluent) · German (Basic)

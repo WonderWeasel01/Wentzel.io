@@ -3,8 +3,6 @@
 import Link from 'next/link';
 import ContactCtaButton from './ContactCtaButton';
 import { DesktopNavMenu, MobileNavMenu } from './NavMenu';
-import { LiquidBottomBlur } from './LiquidBottomBlur';
-
 function WentzelLogo({ className = '' }: { className?: string }) {
   return (
     <Link
@@ -68,17 +66,14 @@ export function SiteTopBar({ ctaHref = '#contact' }: { ctaHref?: string }) {
 export function PageShell({
   children,
   className = '',
-  showBlur = true,
   ctaHref = '#contact',
 }: {
   children: React.ReactNode;
   className?: string;
-  showBlur?: boolean;
   ctaHref?: string;
 }) {
   return (
     <main className={`relative min-h-screen bg-background text-foreground ${className}`}>
-      {showBlur && <LiquidBottomBlur />}
       <SiteTopBar ctaHref={ctaHref} />
       {children}
     </main>

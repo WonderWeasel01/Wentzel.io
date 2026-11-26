@@ -20,24 +20,24 @@ const sizeClasses = {
 };
 
 const variantBgClasses = {
-  solid: 'bg-white group-hover:bg-brand-blue',
+  solid: 'bg-white group-hover/pill:bg-brand-blue',
   outline:
-    'border border-white/25 bg-white/10 backdrop-blur-sm group-hover:border-brand-blue group-hover:bg-brand-blue',
+    'border border-white/25 bg-white/10 backdrop-blur-sm group-hover/pill:border-brand-blue group-hover/pill:bg-brand-blue',
 };
 
 const variantTextClasses = {
-  solid: 'text-black group-hover:text-white',
+  solid: 'text-black group-hover/pill:text-white',
   outline: 'text-white',
 };
 
 const baseClasses =
-  'group relative isolate inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-colors duration-300';
+  'group/pill relative isolate inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-colors duration-300';
 
 function renderPillChildren(children: React.ReactNode, iconRotation: number) {
   return React.Children.map(children, (child) => {
     if (typeof child === 'string' || typeof child === 'number') {
       return (
-        <span className="relative inline-block will-change-[filter] group-hover:animate-pill-hover">
+        <span className="relative inline-block will-change-[filter] group-hover/pill:animate-pill-hover">
           {child}
         </span>
       );
@@ -70,7 +70,7 @@ export default function PillButton({
   const bgLayer = (
     <span
       aria-hidden
-      className={`absolute inset-0 -z-10 rounded-full transition-colors duration-300 group-hover:animate-pill-hover ${variantBgClasses[variant]}`}
+      className={`absolute inset-0 -z-10 rounded-full transition-colors duration-300 group-hover/pill:animate-pill-hover ${variantBgClasses[variant]}`}
     />
   );
   const content = renderPillChildren(children, iconRotation);

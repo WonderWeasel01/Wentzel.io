@@ -1,12 +1,14 @@
-/** Alexander Wentzel — fødselsdag 5. maj 2001 */
-export const BIRTHDAY = new Date(2001, 4, 5);
+/** Alexander Wentzel — fødselsdag 5. maj 2001 (UTC to keep SSR/client age in sync) */
+export const BIRTHDAY = { year: 2001, month: 4, day: 5 }; // month 0-indexed: May
 
 export function getAge(referenceDate: Date = new Date()): number {
-  let age = referenceDate.getFullYear() - BIRTHDAY.getFullYear();
+  const y = referenceDate.getUTCFullYear();
+  const m = referenceDate.getUTCMonth();
+  const d = referenceDate.getUTCDate();
+
+  let age = y - BIRTHDAY.year;
   const hasHadBirthdayThisYear =
-    referenceDate.getMonth() > BIRTHDAY.getMonth() ||
-    (referenceDate.getMonth() === BIRTHDAY.getMonth() &&
-      referenceDate.getDate() >= BIRTHDAY.getDate());
+    m > BIRTHDAY.month || (m === BIRTHDAY.month && d >= BIRTHDAY.day);
 
   if (!hasHadBirthdayThisYear) {
     age -= 1;
